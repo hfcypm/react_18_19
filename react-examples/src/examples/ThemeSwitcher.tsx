@@ -1,19 +1,50 @@
+/**
+ * ThemeSwitcher.tsx - 主题切换器
+ *
+ * 功能说明：
+ * - 展示 React Context API 的完整使用流程
+ * - 实现亮色/暗色主题的切换
+ * - 所有子组件通过 Context 共享主题状态
+ *
+ * 使用的 React API：
+ * - createContext: 创建全局主题上下文
+ * - useContext: 在子组件中消费上下文
+ * - useState: 管理当前主题状态
+ *
+ * TailwindCSS 要点：
+ * - 条件类名: 根据 isDark 切换整套配色
+ * - transition-colors: 主题切换时的平滑过渡动画
+ */
+
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
+/** 主题类型：亮色或暗色 */
 type Theme = 'light' | 'dark';
 
+/** 主题上下文的类型定义 */
 interface ThemeContextType {
-  theme: Theme;
-  toggleTheme: () => void;
+  theme: Theme;              // 当前主题
+  toggleTheme: () => void;   // 切换主题的函数
 }
 
+/**
+ * 创建主题上下文
+ * 提供默认值以便 TypeScript 类型推导
+ */
 const ThemeContext = createContext<ThemeContextType>({
   theme: 'light',
   toggleTheme: () => {},
 });
 
+/**
+ * 主题提供者组件
+ * 包裹在需要访问主题的组件外层，提供主题状态和切换方法
+ */
 function ThemeProvider({ children }: { children: ReactNode }) {
+  /** 当前主题状态，默认为亮色 */
   const [theme, setTheme] = useState<Theme>('light');
+
+  /** 切换主题函数：亮色变暗色，暗色变亮色 */
   const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'));
 
   return (
@@ -23,11 +54,20 @@ function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * 自定义 Hook：useTheme
+ * 封装 useContext 调用，简化子组件对主题的访问
+ */
 function useTheme() {
   return useContext(ThemeContext);
 }
 
+/**
+ * 卡片组件
+ * 展示根据主题动态切换样式的效果
+ */
 function Card({ title, description }: { title: string; description: string }) {
+  /** 通过自定义 Hook 获取当前主题 */
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -45,6 +85,10 @@ function Card({ title, description }: { title: string; description: string }) {
   );
 }
 
+/**
+ * 主题切换按钮组件
+ * 点击按钮在亮色和暗色之间切换
+ */
 function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
 
@@ -57,6 +101,7 @@ function ThemeToggle() {
           : 'bg-gray-800 text-white hover:bg-gray-700'
       }`}
     >
+      {/* 暗色模式显示太阳图标，亮色模式显示月亮图标 */}
       {theme === 'dark' ? (
         <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
           <path
@@ -75,16 +120,20 @@ function ThemeToggle() {
   );
 }
 
+/** 主题切换器主组件 */
 export default function ThemeSwitcher() {
   return (
     <ThemeProvider>
       <div className="mx-auto max-w-2xl p-6">
+        {/* 头部：标题 + 切换按钮 */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
             Theme Switcher (useContext)
           </h2>
           <ThemeToggle />
         </div>
+
+        {/* 卡片网格：展示主题切换效果 */}
         <div className="grid gap-4 sm:grid-cols-2">
           <Card
             title="Context API"
